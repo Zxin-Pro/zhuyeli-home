@@ -1,0 +1,355 @@
+<!--
+  修改位置：文末 script 里的 CONFIG（name / avatarText / avatarUrl / group / joinUrl）
+  其余文案直接在 HTML 里搜。
+-->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07060c">
+<title>Aaa_烛夜璃 · QQ 智能助手</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#07060c; --bg2:#140a14;
+  --cyan:#ff5c8a; --violet:#a855f7; --pink:#ff8ab5;
+  --text:#fdeaf1; --dim:#b39aa8; --line:rgba(255,120,170,.14);
+  --card:rgba(34,18,32,.62);
+}
+html,body{background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased;overflow-x:hidden}
+body{position:relative;min-height:100vh}
+
+/* 背景光斑 */
+.aurora{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.aurora i{position:absolute;display:block;border-radius:50%;filter:blur(70px);opacity:.42}
+.a1{width:340px;height:340px;background:#8a1f4a;top:-120px;left:-90px;opacity:.20;animation:drift 16s ease-in-out infinite}
+.a2{width:300px;height:300px;background:#6d28a8;top:120px;right:-130px;opacity:.17;animation:drift 20s ease-in-out infinite reverse}
+.a3{width:280px;height:280px;background:#7a1f3f;bottom:60px;left:-110px;opacity:.12;animation:drift 24s ease-in-out infinite}
+@keyframes drift{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(24px,30px) scale(1.12)}}
+.grid-bg{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.35;
+  background-image:linear-gradient(rgba(255,90,140,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,90,140,.06) 1px,transparent 1px);
+  background-size:44px 44px;
+  mask-image:radial-gradient(ellipse 80% 50% at 50% 0%,#000 30%,transparent 75%);
+  -webkit-mask-image:radial-gradient(ellipse 80% 50% at 50% 0%,#000 30%,transparent 75%)}
+
+.wrap{position:relative;z-index:2;max-width:760px;margin:0 auto;padding:0 20px}
+
+/* 顶栏 */
+nav{display:flex;align-items:center;justify-content:space-between;padding:18px 0 6px}
+.brand{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:600;letter-spacing:.3px}
+.brand .dot{width:26px;height:26px;border-radius:9px;background:linear-gradient(135deg,var(--cyan),var(--violet));
+  box-shadow:0 0 18px rgba(255,92,138,.45);position:relative}
+.brand .dot::after{content:"";position:absolute;inset:7px;border-radius:4px;background:#07060c;opacity:.85}
+.live{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--dim);
+  border:1px solid var(--line);padding:6px 11px;border-radius:999px;background:rgba(26,12,24,.6)}
+.pulse{width:6px;height:6px;border-radius:50%;background:#31e08a;box-shadow:0 0 0 0 rgba(49,224,138,.6);animation:pulse 2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(49,224,138,.55)}70%{box-shadow:0 0 0 8px rgba(49,224,138,0)}100%{box-shadow:0 0 0 0 rgba(49,224,138,0)}}
+
+/* HERO */
+.hero{padding:34px 0 10px}
+.av-row{display:flex;align-items:center;gap:16px;margin-bottom:22px}
+.avatar{width:82px;height:82px;border-radius:50%;position:relative;flex:none;
+  background:linear-gradient(145deg,#ffb3cf,#e0457b 42%,#a855f7);
+  box-shadow:0 14px 40px rgba(255,92,138,.4),inset 0 1px 4px rgba(255,255,255,.5);
+  display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:800;color:#1a0410;
+  letter-spacing:-2px;overflow:hidden}
+.avatar::before{content:"";position:absolute;inset:-6px;border-radius:50%;
+  background:conic-gradient(from 0deg,var(--cyan),var(--violet),var(--pink),var(--cyan));
+  filter:blur(14px);opacity:.42;z-index:-1;animation:spin 9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.av-meta .k{font-size:12px;color:var(--dim);letter-spacing:2px;text-transform:uppercase;margin-bottom:6px}
+.av-meta .n{font-size:26px;font-weight:800;letter-spacing:-.5px;line-height:1.1}
+.av-meta .t{font-size:12.5px;color:var(--dim);margin-top:6px}
+
+h1{font-size:34px;line-height:1.28;font-weight:800;letter-spacing:-1px;margin-bottom:14px}
+h1 em{font-style:normal;background:linear-gradient(100deg,var(--cyan),#8fb6ff 45%,var(--violet));
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{font-size:15px;line-height:1.85;color:#c9b0c2;max-width:560px}
+.sub b{color:var(--text);font-weight:600}
+
+.cta{display:flex;gap:12px;margin:26px 0 4px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 22px;
+  border-radius:14px;font-size:15px;font-weight:700;text-decoration:none;border:none;cursor:pointer;
+  font-family:inherit;transition:transform .18s ease,box-shadow .18s ease}
+.btn:active{transform:scale(.97)}
+.btn-p{color:#1a0410;background:linear-gradient(120deg,#ffa3c1,#ff5c8a 45%,#c084fc);
+  box-shadow:0 10px 30px rgba(255,92,138,.34)}
+.btn-g{color:var(--text);background:rgba(38,20,36,.75);border:1px solid var(--line)}
+
+/* 数据条 */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:30px 0 8px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 12px;text-align:center;
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.stat .v{font-size:21px;font-weight:800;letter-spacing:-.5px;
+  background:linear-gradient(180deg,#fff,#9cc8ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stat .l{font-size:11px;color:var(--dim);margin-top:4px;letter-spacing:.5px}
+
+/* 区块标题 */
+.sec{margin-top:56px}
+.sec-h{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:18px}
+.sec-h h2{font-size:21px;font-weight:800;letter-spacing:-.4px}
+.sec-h span{font-size:12px;color:var(--dim)}
+.sec-h h2::before{content:"";display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:9px;
+  background:linear-gradient(135deg,var(--cyan),var(--violet));vertical-align:middle;transform:translateY(-2px)}
+
+/* 能力卡 */
+.caps{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cap{position:relative;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 15px 15px;
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);overflow:hidden;
+  transition:transform .2s ease,border-color .2s ease}
+.cap:active{transform:scale(.985)}
+.cap::after{content:"";position:absolute;top:-40px;right:-40px;width:90px;height:90px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,92,138,.16),transparent 70%)}
+.cap .ic{width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;
+  font-size:18px;margin-bottom:11px;background:rgba(255,92,138,.1);border:1px solid rgba(255,92,138,.16)}
+.cap h3{font-size:14.5px;font-weight:700;margin-bottom:5px;letter-spacing:-.2px}
+.cap p{font-size:12px;line-height:1.65;color:var(--dim)}
+.cap.wide{grid-column:span 2;display:flex;gap:14px;align-items:center}
+.cap.wide .ic{margin:0;flex:none}
+.cap.wide .txt h3{margin-bottom:3px}
+
+/* 聊天演示 */
+.chat{background:linear-gradient(180deg,rgba(24,12,26,.92),rgba(18,9,20,.92));
+  border:1px solid var(--line);border-radius:22px;padding:16px 14px 18px;position:relative;
+  box-shadow:0 26px 70px -30px rgba(0,0,0,.9)}
+.chat-bar{display:flex;align-items:center;gap:7px;padding:0 4px 13px;border-bottom:1px solid rgba(255,120,170,.1);margin-bottom:15px}
+.chat-bar .b{width:7px;height:7px;border-radius:50%;background:#3a2340}
+.chat-bar .b:nth-child(1){background:#ff5f57}.chat-bar .b:nth-child(2){background:#febc2e}.chat-bar .b:nth-child(3){background:#28c840}
+.chat-bar .nm{margin-left:auto;font-size:11px;color:var(--dim);letter-spacing:.5px}
+.msg{display:flex;gap:9px;margin-bottom:14px;align-items:flex-start}
+.msg .av{width:30px;height:30px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:800;color:#1a0410;background:linear-gradient(145deg,#ffb3cf,#a855f7)}
+.msg .bub{max-width:80%;padding:10px 13px;border-radius:14px;font-size:13px;line-height:1.7;
+  background:rgba(52,26,48,.85);border:1px solid rgba(255,120,170,.12);color:#f6dbe8}
+.msg.me{flex-direction:row-reverse}
+.msg .av.bot{background:url("avatar.jpg?v=2") center/cover;font-size:0}
+.msg.me .av{background:linear-gradient(145deg,#a855f7,#c06bff)}
+.msg.me .bub{background:linear-gradient(135deg,#b3226a,#e0457b);border-color:transparent;color:#fff}
+.msg .bub .hl{color:#ffa3c1;font-weight:600}
+.mini{margin-top:9px}
+.mini img{display:block;width:100%;height:auto;border-radius:10px}
+.mini i{display:none;height:118px;border-radius:9px;background:linear-gradient(135deg,#4a2242,#2a1226);
+  border:1px solid rgba(255,120,170,.1);position:relative;overflow:hidden}
+.mini i::before{content:"AI 生成图";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-size:11px;letter-spacing:4px;color:#ffd0e2;opacity:.22}
+.mini i::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.07) 50%,transparent 70%);
+  animation:shimmer 2.6s infinite}
+@keyframes shimmer{0%{transform:translateX(-100%)}60%,100%{transform:translateX(100%)}}
+.typing{display:inline-flex;gap:4px;align-items:center;height:6px}
+.typing i{width:5px;height:5px;border-radius:50%;background:#8a6a86;animation:blink 1.3s infinite}
+.typing i:nth-child(2){animation-delay:.18s}.typing i:nth-child(3){animation-delay:.36s}
+@keyframes blink{0%,60%,100%{opacity:.25;transform:translateY(0)}30%{opacity:1;transform:translateY(-2px)}}
+
+/* 指令 */
+.cmds{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.cmd{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:#ffc2d8;
+  background:rgba(58,28,52,.6);border:1px solid rgba(255,120,170,.16);border-radius:9px;padding:7px 11px}
+
+/* 加群 */
+.join{margin-top:56px;border-radius:24px;padding:26px 22px;position:relative;overflow:hidden;
+  background:linear-gradient(135deg,rgba(160,30,90,.24),rgba(168,85,247,.18) 55%,rgba(255,92,138,.14));
+  border:1px solid rgba(255,120,170,.22);text-align:center}
+.join::before{content:"";position:absolute;inset:0;
+  background:radial-gradient(circle at 50% 0%,rgba(255,163,193,.22),transparent 62%)}
+.join>*{position:relative}
+.join h2{font-size:23px;font-weight:800;letter-spacing:-.5px;margin-bottom:9px}
+.join p{font-size:13px;color:#dcc0d0;line-height:1.75;margin-bottom:20px}
+.groupno{display:inline-flex;align-items:center;gap:12px;background:rgba(12,6,14,.55);
+  border:1px solid rgba(255,120,170,.2);border-radius:14px;padding:10px 10px 10px 18px;margin-bottom:16px}
+.groupno .num{font-size:17px;font-weight:800;font-family:ui-monospace,Menlo,monospace;letter-spacing:1.5px}
+.groupno button{border:none;cursor:pointer;font-family:inherit;font-size:12px;font-weight:700;color:#1a0410;
+  background:linear-gradient(120deg,#ffa3c1,#c084fc);padding:8px 13px;border-radius:9px}
+.join .tips{font-size:11.5px;color:#a98da0;margin-top:4px}
+
+/* 页脚 */
+footer{margin:44px 0 38px;text-align:center;font-size:11.5px;color:#8a7186;line-height:2}
+footer .ln{width:44px;height:1px;background:linear-gradient(90deg,transparent,rgba(255,120,170,.4),transparent);margin:0 auto 16px}
+
+/* 入场 */
+.rv{opacity:0;transform:translateY(16px);animation:rv .7s cubic-bezier(.2,.7,.3,1) forwards}
+@keyframes rv{to{opacity:1;transform:none}}
+.d1{animation-delay:.05s}.d2{animation-delay:.14s}.d3{animation-delay:.23s}.d4{animation-delay:.32s}
+
+@media (min-width:640px){
+  .caps{grid-template-columns:repeat(3,1fr)}
+  .cap.wide{grid-column:span 3}
+  h1{font-size:42px}
+  .avatar{width:96px;height:96px;font-size:42px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="aurora"><i class="a1"></i><i class="a2"></i><i class="a3"></i></div>
+<div class="grid-bg"></div>
+
+<div class="wrap">
+  <nav>
+    <div class="brand"><span class="dot"></span>ZHUYELI · QQ BOT</div>
+    <div class="live"><span class="pulse"></span>在线运行中</div>
+  </nav>
+
+  <section class="hero">
+    <div class="av-row">
+      <div class="avatar">A</div>
+      <div class="av-meta">
+        <div class="k">QQ 智能助手</div>
+        <div class="n">Aaa_烛夜璃</div>
+        <div class="t">QQ 官方机器人 · 群聊 / 私聊</div>
+      </div>
+    </div>
+
+    <h1>会聊天，会画画<br><em>还特别懂事的 AI</em></h1>
+    <p class="sub">不是那种只会复读指令的机器人。她会<b>记住你们聊过的事</b>，能<b>现场画图</b>，会用语音回你，
+      会帮你<b>总结一整天没看的群</b>，也会在半夜有人刷屏时安静地把场子管住。</p>
+
+    <div class="cta">
+      <a class="btn btn-p" href="#join">→ 拉她进群</a>
+      <a class="btn btn-g" href="#demo">看看她能干什么</a>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div class="v">29</div><div class="l">项插件能力</div></div>
+      <div class="stat"><div class="v">7×24</div><div class="l">不间断在线</div></div>
+      <div class="stat"><div class="v">秒级</div><div class="l">平均响应</div></div>
+    </div>
+  </section>
+
+  <section class="sec" id="demo">
+    <div class="sec-h"><h2>她能做什么</h2><span>29 项插件，先看这些</span></div>
+    <div class="caps">
+      <div class="cap rv d1"><div class="ic">🎨</div><h3>一句话出图</h3><p>说清楚要什么，几十秒给你一张成品。支持 2K、指定画风、改图。</p></div>
+      <div class="cap rv d1"><div class="ic">🗣️</div><h3>能开口说话</h3><p>多套语音引擎，还能克隆音色。语音条直接回，不用点开听广告。</p></div>
+      <div class="cap rv d2"><div class="ic">🔎</div><h3>联网查得到</h3><p>不会瞎编。查资料、看新闻、比价格，答完把出处一起给你。</p></div>
+      <div class="cap rv d2"><div class="ic">📊</div><h3>群聊总结</h3><p>一晚上 800 条没看？一条 <b>/总结</b> 帮你压成三条重点。</p></div>
+      <div class="cap rv d3"><div class="ic">🧠</div><h3>记得住事</h3><p>你上次说的偏好、口头禅、聊到哪了，她都记着，不用重复交代。</p></div>
+      <div class="cap rv d4"><div class="ic">🎮</div><h3>梗百科 & 小游戏</h3><p>什么梗、哪来的，一问就懂。抽卡、猜谜、接龙随手就来。</p></div>
+      <div class="cap wide rv d4">
+        <div class="ic">✨</div>
+        <div class="txt"><h3>还有一堆顺手的小事</h3>
+        <p>早安播报 · 触发词撤回 · 连续对话 · 禁言提醒 · 图片转码 · 指令后不接话</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-h"><h2>她怎么回你</h2><span>真实对话效果</span></div>
+    <div class="chat">
+      <div class="chat-bar"><i class="b"></i><i class="b"></i><i class="b"></i><span class="nm">Aaa_烛夜璃 · 群聊</span></div>
+
+      <div class="msg me">
+        <div class="av">我</div>
+        <div class="bub">/总结</div>
+      </div>
+      <div class="msg">
+        <div class="av bot"></div>
+        <div class="bub">📊 本群最近 <span class="hl">214 条</span>消息总结好了：<br>
+        1. 下午在聊新出的游戏，三个群友在蹲开服<br>
+        2. 有人问电脑配置，最后定了显卡 4060<br>
+        3. 晚上约了开黑，等 @阿凯 定时间</div>
+      </div>
+
+      <div class="msg me">
+        <div class="av">我</div>
+        <div class="bub">/生图 一只戴墨镜的柴犬，赛博朋克风</div>
+      </div>
+      <div class="msg">
+        <div class="av bot"></div>
+        <div class="bub">画好了，1536 × 1024 👇
+          <div class="mini"><img src="demo.jpg" alt="AI 生成：戴墨镜的柴犬"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cmds">
+      <span class="cmd">/总结</span>
+      <span class="cmd">/生图 &lt;描述&gt;</span>
+      <span class="cmd">/搜 &lt;关键词&gt;</span>
+      <span class="cmd">/tts &lt;文本&gt;</span>
+      <span class="cmd">@Aaa_烛夜璃 直接聊</span>
+    </div>
+  </section>
+  <section class="join rv" id="join">
+    <h2>加她，然后拉进群</h2>
+    <p>群管理员在「群设置 → 机器人」里添加即可，<br>不占手机内存，不用装任何东西。</p>
+    <div class="groupno">
+      <span class="num" id="groupNo">000000000</span>
+      <button id="copyBtn" type="button">复制群号</button>
+    </div>
+    <div>
+      <a class="btn btn-p" id="joinLink" href="#" style="height:44px;font-size:14px">在 QQ 中打开 →</a>
+    </div>
+    <div class="tips" style="margin-top:14px">也可以在 QQ 里直接搜 <span style="color:#ffc2d8;font-family:ui-monospace,Menlo,monospace">4011324021</span></div>
+  </section>
+
+  <footer>
+    <div class="ln"></div>
+    Aaa_烛夜璃 · 由 AstrBot 驱动 · QQ 官方机器人<br>
+    <span style="opacity:.55">群聊 / 私聊 7×24 在线</span>
+  </footer>
+</div>
+
+<script>
+(function(){
+  /* ====== 只改这里 ====== */
+  var CONFIG = {
+    name: "Aaa_烛夜璃",
+    avatarText: "烛",
+    avatarUrl: "avatar.jpg?v=2",
+    group: "000000000",
+    joinUrl: "https://qun.qq.com/join.html?gc=000000000",
+    botUrl: "mqqapi://card/show_pslcard?src_type=internal&version=1&uin=4011324021&card_type=person"
+  };
+  /* ===================== */
+
+  var n = document.querySelector('.av-meta .n');
+  if (n && CONFIG.name) n.textContent = CONFIG.name;
+  var av = document.querySelector('.avatar');
+  if (av && CONFIG.avatarText) av.textContent = CONFIG.avatarText;
+  if (av && CONFIG.avatarUrl){
+    av.textContent = '';
+    av.style.background = 'center/cover no-repeat url(' + JSON.stringify(CONFIG.avatarUrl) + ')';
+  }
+
+  var gn = document.getElementById('groupNo');
+  if (gn) gn.textContent = CONFIG.group;
+  var jl = document.getElementById('joinLink');
+  if (jl) jl.setAttribute('href', CONFIG.joinUrl);
+  var noGroup = !CONFIG.group || /^0+$/.test(CONFIG.group);
+  if (noGroup){
+    var gb = document.querySelector('.groupno');
+    if (gb) gb.style.display = 'none';
+    if (jl){ jl.textContent = '在 QQ 中打开她 →'; jl.setAttribute('href', CONFIG.botUrl); }
+  }
+  var bl = document.getElementById('botLink');
+  if (bl) bl.setAttribute('href', CONFIG.botUrl);
+
+  var btn = document.getElementById('copyBtn');
+  if (btn) btn.addEventListener('click', function(){
+    var t = CONFIG.group, ok = false;
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = t;
+      ta.style.cssText = 'position:fixed;top:-999px;opacity:0';
+      document.body.appendChild(ta);
+      ta.select();
+      ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+    } catch(e){}
+    btn.textContent = ok ? '已复制 ✓' : t;
+    setTimeout(function(){ btn.textContent = '复制群号'; }, 1600);
+  });
+
+  document.querySelectorAll('a[href^="#"]').forEach(function(a){
+    a.addEventListener('click', function(e){
+      var el = document.querySelector(a.getAttribute('href'));
+      if (el){ e.preventDefault(); el.scrollIntoView({behavior:'smooth', block:'start'}); }
+    });
+  });
+})();
+</script>
+</body>
+</html>
