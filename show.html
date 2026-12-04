@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{background:#040306}
+  body{font-family:"Noto Sans CJK SC","PingFang SC",sans-serif;-webkit-font-smoothing:antialiased}
+
+  .page{position:relative;width:360px;height:480px;overflow:hidden;
+    background:
+      radial-gradient(60% 44% at 50% 16%, rgba(168,85,247,.28), transparent 70%),
+      radial-gradient(46% 34% at 88% 94%, rgba(255,92,138,.16), transparent 72%),
+      linear-gradient(180deg,#0c0814 0%,#08070d 50%,#050408 100%)}
+
+  /* 透视网格地面（SVG 内绘） */
+  .grid3d{position:absolute;left:0;bottom:0;width:100%;height:100%;
+    opacity:.32;pointer-events:none;z-index:1;
+    -webkit-mask-image:linear-gradient(to top,#000 0%,rgba(0,0,0,.45) 34%,transparent 60%);
+    mask-image:linear-gradient(to top,#000 0%,rgba(0,0,0,.45) 34%,transparent 60%)}
+
+  /* 光带 */
+  .beam{position:absolute;width:44%;height:170%;top:-35%;pointer-events:none;
+    filter:blur(24px);opacity:.75}
+  .b1{left:-14%;transform:rotate(22deg);
+    background:linear-gradient(90deg,transparent,rgba(255,92,138,.20),rgba(168,85,247,.10),transparent)}
+  .b2{right:-16%;transform:rotate(-18deg);
+    background:linear-gradient(90deg,transparent,rgba(168,85,247,.18),transparent)}
+
+  .noise{position:absolute;inset:0;opacity:.06;mix-blend-mode:overlay;pointer-events:none;z-index:9}
+  .crop{position:absolute;width:9px;height:9px;border:1px solid rgba(253,241,246,.2);z-index:8}
+  .c1{top:13px;left:13px;border-right:0;border-bottom:0}
+  .c2{top:13px;right:13px;border-left:0;border-bottom:0}
+  .c3{bottom:13px;left:13px;border-right:0;border-top:0}
+  .c4{bottom:13px;right:13px;border-left:0;border-top:0}
+
+  .head{position:absolute;top:24px;left:24px;right:24px;display:flex;justify-content:space-between;
+    font-size:6.4px;letter-spacing:2.3px;color:rgba(253,241,246,.42);text-transform:uppercase;z-index:7}
+  .head .dot{display:inline-block;width:3px;height:3px;border-radius:50%;background:#ff5c8a;
+    margin-right:5px;vertical-align:middle;box-shadow:0 0 8px #ff5c8a}
+
+  .tail{position:absolute;bottom:22px;left:0;right:0;text-align:center;
+    font-size:5.6px;letter-spacing:3px;color:rgba(253,241,246,.22);z-index:7}
+
+  /* ---------- P1 ---------- */
+  .cover-av{position:absolute;top:74px;left:50%;width:126px;height:126px;margin-left:-63px;
+    transform:perspective(680px) rotateY(-11deg) rotateX(7deg);
+    filter:drop-shadow(0 34px 46px rgba(0,0,0,.8)) drop-shadow(0 0 46px rgba(255,92,138,.32));z-index:4}
+  .halo{position:absolute;inset:-34px;border-radius:50%;
+    background:radial-gradient(circle, rgba(255,92,138,.36), rgba(168,85,247,.17) 44%, transparent 68%)}
+  .ring{position:absolute;inset:-1.6px;border-radius:50%;
+    background:conic-gradient(from 200deg,#ff5c8a,#a855f7,#ff8ab5,#ff5c8a);opacity:.9}
+  .ring::after{content:"";position:absolute;inset:1.3px;border-radius:50%;background:#08070d}
+  .avimg{position:absolute;inset:0;border-radius:50%;background:url("avatar.jpg") center/cover;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.1), inset 0 -18px 30px rgba(0,0,0,.5)}
+  .av-shadow{position:absolute;bottom:-34px;left:50%;width:96px;height:18px;margin-left:-48px;
+    background:radial-gradient(ellipse,rgba(255,92,138,.4),transparent 72%);filter:blur(9px)}
+
+  .c-name{position:absolute;top:226px;left:0;right:0;text-align:center;z-index:5;
+    font-size:37px;font-weight:700;letter-spacing:-1.9px;color:#fdf1f6;line-height:1;
+    text-shadow:0 2px 0 rgba(0,0,0,.45), 0 20px 46px rgba(255,92,138,.3)}
+  .c-name span{background:linear-gradient(100deg,#ff8ab5,#ffc2d8 46%,#c084fc);
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .c-sub{position:absolute;top:274px;left:0;right:0;text-align:center;
+    font-size:10px;letter-spacing:.9px;color:rgba(253,241,246,.52);font-weight:300;z-index:5}
+  .c-chips{position:absolute;top:308px;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:9px;
+    font-size:7.8px;letter-spacing:2.1px;color:rgba(253,241,246,.6);z-index:5}
+  .c-chips i{width:2px;height:2px;border-radius:50%;background:rgba(255,92,138,.75)}
+  .c-foot{position:absolute;top:376px;left:0;right:0;text-align:center;z-index:5}
+  .c-foot .k{font-size:5.6px;letter-spacing:2.8px;color:rgba(253,241,246,.3)}
+  .c-foot .v{font-size:16px;font-weight:700;letter-spacing:1.4px;color:#fdf1f6;
+    font-family:ui-monospace,monospace;margin-top:6px;
+    text-shadow:0 0 24px rgba(255,92,138,.5)}
+
+  /* ---------- 通用内页 ---------- */
+  .p-no{position:absolute;top:54px;left:26px;font-size:6.4px;letter-spacing:2.4px;color:rgba(255,92,138,.8);z-index:6}
+  .p-title{position:absolute;top:72px;left:26px;right:26px;z-index:6;
+    font-size:25px;font-weight:700;letter-spacing:-.8px;color:#fdf1f6;line-height:1.28;
+    text-shadow:0 16px 40px rgba(255,92,138,.22)}
+  .p-title em{font-style:normal;color:rgba(253,241,246,.38)}
+  .p-sub{position:absolute;top:130px;left:26px;right:26px;font-size:9px;letter-spacing:.7px;
+    color:rgba(253,241,246,.42);z-index:6}
+
+  /* ---------- P2 3D 卡片墙 ---------- */
+  .caps{position:absolute;top:150px;left:20px;right:20px;z-index:6;
+    display:grid;grid-template-columns:1fr 1fr;gap:8px;perspective:900px}
+  .cap{position:relative;padding:14px 12px 13px;border-radius:11px;
+    background:linear-gradient(150deg,rgba(255,255,255,.075),rgba(255,255,255,.018) 62%,rgba(255,92,138,.05));
+    border:1px solid rgba(255,255,255,.09);
+    box-shadow:0 22px 34px -20px #000, inset 0 1px 0 rgba(255,255,255,.12), inset 0 -14px 22px -18px rgba(255,92,138,.10);
+    transform:perspective(600px) rotateY(-7deg)}
+  .cap::before{content:"";position:absolute;left:12%;right:12%;top:0;height:1px;
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,.4),transparent);border-radius:1px}
+  .cap::after{content:"";position:absolute;left:8px;right:8px;bottom:-5px;height:10px;
+    background:radial-gradient(ellipse,rgba(0,0,0,.75),transparent 72%);filter:blur(5px);z-index:-1}
+  .cap:nth-child(even){transform:perspective(600px) rotateY(7deg)}
+  .cap .no{font-size:6px;letter-spacing:1.4px;color:rgba(255,92,138,.85);
+    font-family:ui-monospace,monospace;display:block;margin-bottom:6px}
+  .cap .nm{font-size:14px;font-weight:700;color:#fdf1f6;letter-spacing:.2px;display:block;
+    text-shadow:0 6px 14px rgba(0,0,0,.6)}
+  .cap .ds{font-size:7.4px;color:rgba(253,241,246,.42);letter-spacing:.2px;line-height:1.5;
+    display:block;margin-top:5px}
+
+  /* ---------- P3 3D 出图 ---------- */
+  #p3 .p-sub{top:142px}
+  #p3 .bub{position:absolute;top:166px;left:24px;z-index:7;padding:8px 12px;border-radius:12px 12px 12px 3px;
+    background:linear-gradient(135deg,#b3226a,#e0457b);color:#fff;font-size:9.4px;letter-spacing:.3px;
+    box-shadow:0 14px 26px -12px rgba(224,69,123,.7)}
+  #p3 .shot{position:absolute;top:206px;left:20px;width:340px;height:206px;z-index:5;
+    border-radius:12px;overflow:hidden;
+    transform:perspective(820px) rotateY(-6deg) rotateX(3deg);
+    box-shadow:0 46px 76px -38px #000, 0 0 64px rgba(255,92,138,.18), 0 0 0 1px rgba(255,255,255,.07) inset}
+  #p3 .shot img{width:100%;height:100%;object-fit:cover;display:block}
+  #p3 .meta{position:absolute;top:424px;left:24px;right:24px;display:flex;justify-content:space-between;z-index:6;
+    font-size:6.4px;letter-spacing:1.6px;color:rgba(253,241,246,.32);font-family:ui-monospace,monospace}
+
+  /* ---------- P4 3D 总结 ---------- */
+  #p4 .p-sub{top:142px}
+  #p4 .sum{position:absolute;top:178px;left:22px;right:22px;z-index:6;padding:16px 16px;border-radius:14px;
+    background:linear-gradient(150deg,rgba(255,255,255,.07),rgba(255,255,255,.02) 60%,rgba(255,92,138,.06));
+    border:1px solid rgba(255,255,255,.1);
+    transform:perspective(900px) rotateX(3deg) rotateY(-2deg);
+    box-shadow:0 42px 64px -34px #000, inset 0 1px 0 rgba(255,255,255,.12)}
+  #p4 .sum .h{font-size:9.8px;color:#fdf1f6;margin-bottom:13px;letter-spacing:.2px}
+  #p4 .sum .h b{color:#ff8ab5}
+  #p4 .sum .li{display:flex;gap:8px;font-size:8.8px;line-height:1.7;color:rgba(253,241,246,.6);margin-bottom:8px}
+  #p4 .sum .li:last-child{margin-bottom:0}
+  #p4 .sum .li i{font-style:normal;color:rgba(255,92,138,.75);font-family:ui-monospace,monospace;flex:none}
+  #p4 .sum-tip{position:absolute;top:362px;left:24px;right:24px;text-align:center;z-index:6;
+    font-size:8.4px;letter-spacing:1.2px;color:rgba(253,241,246,.35)}
+
+  /* ---------- P5 3D 加她 ---------- */
+  #p5 .qr-big{position:absolute;top:164px;left:50%;width:112px;height:112px;margin-left:-56px;z-index:6;
+    border-radius:10px;overflow:hidden;
+    box-shadow:0 36px 60px -28px #000, 0 0 54px rgba(255,92,138,.24), 0 0 0 1px rgba(255,255,255,.09)}
+  #p5 .qr-big img{width:100%;height:100%;display:block}
+  #p5 .add-num{position:absolute;top:308px;left:0;right:0;text-align:center;z-index:6;
+    font-size:26px;font-weight:700;letter-spacing:2.4px;color:#fdf1f6;font-family:ui-monospace,monospace;
+    text-shadow:0 0 30px rgba(255,92,138,.45)}
+  #p5 .add-hint{position:absolute;top:348px;left:0;right:0;text-align:center;z-index:6;
+    font-size:8px;letter-spacing:1.4px;color:rgba(253,241,246,.4)}
+  #p5 .steps{position:absolute;top:382px;left:30px;right:30px;display:flex;gap:6px;z-index:6}
+  #p5 .step{flex:1;text-align:center;font-size:7.2px;line-height:1.6;color:rgba(253,241,246,.38);
+    padding:9px 4px;border:1px solid rgba(255,255,255,.08);border-radius:8px;
+    background:linear-gradient(160deg,rgba(255,255,255,.05),transparent);
+    box-shadow:0 14px 22px -16px #000}
+  #p5 .step b{display:block;font-size:8.4px;color:rgba(253,241,246,.75);margin-bottom:2px;font-weight:600}
+
+  html{scroll-snap-type:y mandatory;scroll-behavior:smooth}
+  html,body{background:#040306}
+  body{overflow-x:hidden}
+
+  .slide{position:relative;height:100vh;height:100svh;display:flex;align-items:center;justify-content:center;
+    overflow:hidden;scroll-snap-align:start;
+    background:
+      radial-gradient(58% 42% at 50% 18%, rgba(168,85,247,.18), transparent 72%),
+      linear-gradient(180deg,#080610 0%,#040306 60%)}
+  .slide .page{flex:none;transform:scale(var(--s,1));transform-origin:50% 50%;
+    border-radius:7px;box-shadow:0 90px 150px -60px #000, 0 0 0 1px rgba(255,255,255,.07), 0 0 130px rgba(255,92,138,.12)}
+  .slide::before{content:"";position:absolute;width:96vw;height:64vh;border-radius:50%;
+    background:radial-gradient(ellipse,rgba(168,85,247,.20),rgba(255,92,138,.08) 45%,transparent 70%);
+    filter:blur(46px);pointer-events:none}
+
+  .dots{position:fixed;right:12px;top:50%;transform:translateY(-50%);z-index:99;
+    display:flex;flex-direction:column;gap:10px}
+  .dots i{width:6px;height:6px;border-radius:50%;background:rgba(253,241,246,.22);
+    cursor:pointer;transition:all .25s ease;display:block}
+  .dots i.on{background:#ff5c8a;box-shadow:0 0 10px rgba(255,92,138,.8);height:18px;border-radius:3px}
+
+  .hint{position:fixed;left:0;right:0;bottom:14px;text-align:center;z-index:99;
+    font-size:9px;letter-spacing:2.4px;color:rgba(253,241,246,.3);
+    animation:bob 2.4s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:translateY(0);opacity:.45}50%{transform:translateY(-4px);opacity:.8}}
+</style>
+</head>
+<body>
+
+<!-- ============ P1 ============ -->
+<section class="slide"><div class="page" id="p1">
+  <svg class="grid3d" viewBox="0 0 360 480" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="gf" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="1"/><stop offset="0.55" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><mask id="gm"><rect width="360" height="480" fill="url(#gf)"/></mask></defs><g mask="url(#gm)" fill="none" stroke="#ff6b93" stroke-width="1" stroke-opacity=".5"><line x1="180" y1="312" x2="-320" y2="480"/><line x1="180" y1="312" x2="-264" y2="480"/><line x1="180" y1="312" x2="-209" y2="480"/><line x1="180" y1="312" x2="-153" y2="480"/><line x1="180" y1="312" x2="-98" y2="480"/><line x1="180" y1="312" x2="-42" y2="480"/><line x1="180" y1="312" x2="13" y2="480"/><line x1="180" y1="312" x2="69" y2="480"/><line x1="180" y1="312" x2="124" y2="480"/><line x1="180" y1="312" x2="180" y2="480"/><line x1="180" y1="312" x2="236" y2="480"/><line x1="180" y1="312" x2="291" y2="480"/><line x1="180" y1="312" x2="347" y2="480"/><line x1="180" y1="312" x2="402" y2="480"/><line x1="180" y1="312" x2="458" y2="480"/><line x1="180" y1="312" x2="513" y2="480"/><line x1="180" y1="312" x2="569" y2="480"/><line x1="180" y1="312" x2="624" y2="480"/><line x1="180" y1="312" x2="680" y2="480"/><line x1="0" y1="313" x2="360" y2="313"/><line x1="0" y1="318" x2="360" y2="318"/><line x1="0" y1="325" x2="360" y2="325"/><line x1="0" y1="337" x2="360" y2="337"/><line x1="0" y1="351" x2="360" y2="351"/><line x1="0" y1="369" x2="360" y2="369"/><line x1="0" y1="391" x2="360" y2="391"/><line x1="0" y1="417" x2="360" y2="417"/><line x1="0" y1="447" x2="360" y2="447"/><line x1="0" y1="480" x2="360" y2="480"/></g></svg>
+  <div class="beam b1"></div><div class="beam b2"></div>
+  <svg class="noise"><filter id="n1"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(#n1)"/></svg>
+  <div class="crop c1"></div><div class="crop c2"></div><div class="crop c3"></div><div class="crop c4"></div>
+  <div class="head"><span><span class="dot"></span>QQ BOT</span><span>01 / 05</span></div>
+
+  <div class="cover-av">
+    <div class="halo"></div><div class="ring"></div><div class="avimg"></div>
+    <div class="av-shadow"></div>
+  </div>
+  <div class="c-name">Aaa<span>_</span>烛夜璃</div>
+  <div class="c-sub">群里那个会聊天、会画画的 AI</div>
+  <div class="c-chips"><span>生图</span><i></i><span>语音</span><i></i><span>总结</span><i></i><span>记忆</span></div>
+
+  <div class="c-foot">
+    <div class="k">SCAN OR SEARCH</div>
+    <div class="v">4011324021</div>
+  </div>
+  <div class="tail">ASTRBOT · POWERED</div>
+</div></section>
+
+<!-- ============ P2 ============ -->
+<section class="slide"><div class="page" id="p2">
+  <svg class="grid3d" viewBox="0 0 360 480" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="gf" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="1"/><stop offset="0.55" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><mask id="gm2"><rect width="360" height="480" fill="url(#gf2)"/></mask></defs><g mask="url(#gm2)" fill="none" stroke="#ff6b93" stroke-width="1" stroke-opacity=".5"><line x1="180" y1="312" x2="-320" y2="480"/><line x1="180" y1="312" x2="-264" y2="480"/><line x1="180" y1="312" x2="-209" y2="480"/><line x1="180" y1="312" x2="-153" y2="480"/><line x1="180" y1="312" x2="-98" y2="480"/><line x1="180" y1="312" x2="-42" y2="480"/><line x1="180" y1="312" x2="13" y2="480"/><line x1="180" y1="312" x2="69" y2="480"/><line x1="180" y1="312" x2="124" y2="480"/><line x1="180" y1="312" x2="180" y2="480"/><line x1="180" y1="312" x2="236" y2="480"/><line x1="180" y1="312" x2="291" y2="480"/><line x1="180" y1="312" x2="347" y2="480"/><line x1="180" y1="312" x2="402" y2="480"/><line x1="180" y1="312" x2="458" y2="480"/><line x1="180" y1="312" x2="513" y2="480"/><line x1="180" y1="312" x2="569" y2="480"/><line x1="180" y1="312" x2="624" y2="480"/><line x1="180" y1="312" x2="680" y2="480"/><line x1="0" y1="313" x2="360" y2="313"/><line x1="0" y1="318" x2="360" y2="318"/><line x1="0" y1="325" x2="360" y2="325"/><line x1="0" y1="337" x2="360" y2="337"/><line x1="0" y1="351" x2="360" y2="351"/><line x1="0" y1="369" x2="360" y2="369"/><line x1="0" y1="391" x2="360" y2="391"/><line x1="0" y1="417" x2="360" y2="417"/><line x1="0" y1="447" x2="360" y2="447"/><line x1="0" y1="480" x2="360" y2="480"/></g></svg>
+  <div class="beam b1"></div>
+  <svg class="noise"><filter id="n2"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(#n2)"/></svg>
+  <div class="crop c1"></div><div class="crop c2"></div><div class="crop c3"></div><div class="crop c4"></div>
+  <div class="head"><span><span class="dot"></span>QQ BOT</span><span>02 / 05</span></div>
+
+  <div class="p-no">CAPABILITIES</div>
+  <div class="p-title">她能做什么</div>
+  <div class="p-sub">29 个插件，挑六个说</div>
+
+  <div class="caps">
+    <div class="cap"><span class="no">01</span><span class="nm">生图</span><span class="ds">说一句话，几十秒出图，能改能续</span></div>
+    <div class="cap"><span class="no">02</span><span class="nm">语音</span><span class="ds">多套音色，还能克隆，直接发语音条</span></div>
+    <div class="cap"><span class="no">03</span><span class="nm">搜索</span><span class="ds">联网查，答完把出处一起给你</span></div>
+    <div class="cap"><span class="no">04</span><span class="nm">总结</span><span class="ds">一晚上 800 条，压成三条重点</span></div>
+    <div class="cap"><span class="no">05</span><span class="nm">记忆</span><span class="ds">记得你说过的话、偏好和梗</span></div>
+    <div class="cap"><span class="no">06</span><span class="nm">梗百科</span><span class="ds">什么梗、哪来的，一问就懂</span></div>
+  </div>
+  <div class="tail">ASTRBOT · POWERED</div>
+</div></section>
+<!-- ============ P3 ============ -->
+<section class="slide"><div class="page" id="p3">
+  <div class="beam b1"></div><div class="beam b2"></div>
+  <svg class="noise"><filter id="n3"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(#n3)"/></svg>
+  <div class="crop c1"></div><div class="crop c2"></div><div class="crop c3"></div><div class="crop c4"></div>
+  <div class="head"><span><span class="dot"></span>QQ BOT</span><span>03 / 05</span></div>
+
+  <div class="p-no">TEXT TO IMAGE</div>
+  <div class="p-title">一句话，<br>一张图</div>
+  <div class="p-sub">不用找模型，不用开软件</div>
+
+  <div class="bub">/生图 一只戴墨镜的柴犬，赛博朋克风</div>
+  <div class="shot"><img src="demo.jpg" alt=""></div>
+  <div class="meta"><span>1536 × 1024</span><span>≈ 40s</span><span>AI GENERATED</span></div>
+  <div class="tail">ASTRBOT · POWERED</div>
+</div></section>
+
+<!-- ============ P4 ============ -->
+<section class="slide"><div class="page" id="p4">
+  <div class="beam b2"></div>
+  <svg class="noise"><filter id="n4"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(#n4)"/></svg>
+  <div class="crop c1"></div><div class="crop c2"></div><div class="crop c3"></div><div class="crop c4"></div>
+  <div class="head"><span><span class="dot"></span>QQ BOT</span><span>04 / 05</span></div>
+
+  <div class="p-no">SUMMARIZE</div>
+  <div class="p-title">你睡了一觉，<br>群里 <em>800</em> 条</div>
+  <div class="p-sub">不用爬楼，一条指令</div>
+
+  <div class="sum">
+    <div class="h">📊 本群最近 <b>214 条</b>消息总结好了</div>
+    <div class="li"><i>01</i><span>下午在聊新出的游戏，三个群友在蹲开服</span></div>
+    <div class="li"><i>02</i><span>有人问电脑配置，最后定了显卡 4060</span></div>
+    <div class="li"><i>03</i><span>晚上约了开黑，等 @阿凯 定时间</span></div>
+  </div>
+  <div class="sum-tip">/总结 —— 错过的，三行补回来</div>
+  <div class="tail">ASTRBOT · POWERED</div>
+</div></section>
+
+<!-- ============ P5 ============ -->
+<section class="slide"><div class="page" id="p5">
+  <div class="beam b1"></div>
+  <svg class="noise"><filter id="n5"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(#n5)"/></svg>
+  <div class="crop c1"></div><div class="crop c2"></div><div class="crop c3"></div><div class="crop c4"></div>
+  <div class="head"><span><span class="dot"></span>QQ BOT</span><span>05 / 05</span></div>
+
+  <div class="p-no">ADD HER</div>
+  <div class="p-title">加她</div>
+  <div class="p-sub">扫码看介绍页，或直接在 QQ 搜</div>
+
+  <div class="qr-big"><img src="qr_card.png" alt="QR"></div>
+  <div class="add-num">4011324021</div>
+  <div class="add-hint">QQ 搜索 · 或扫码打开介绍页</div>
+
+  <div class="steps">
+    <div class="step"><b>01</b>搜号加好友</div>
+    <div class="step"><b>02</b>群主在群设置添加</div>
+    <div class="step"><b>03</b>@她 直接聊</div>
+  </div>
+  <div class="tail">ASTRBOT · POWERED</div>
+</div></section>
+
+<nav class="dots" id="dots">
+  <i data-i="0"></i><i data-i="1"></i><i data-i="2"></i><i data-i="3"></i><i data-i="4"></i>
+</nav>
+<div class="hint" id="hint">向下滑动</div>
+<script>
+(function(){
+  var slides = [].slice.call(document.querySelectorAll('.slide'));
+  var dots = [].slice.call(document.querySelectorAll('.dots i'));
+  var hint = document.getElementById('hint');
+
+  function fit(){
+    var s = Math.min(window.innerWidth / 360, window.innerHeight / 480) * 0.94;
+    document.documentElement.style.setProperty('--s', s.toFixed(4));
+  }
+  window.addEventListener('resize', fit);
+  fit();
+
+  dots.forEach(function(d){
+    d.addEventListener('click', function(){
+      var i = +d.dataset.i;
+      slides[i].scrollIntoView({behavior:'smooth'});
+    });
+  });
+
+  function mark(i){
+    dots.forEach(function(d,j){ d.classList.toggle('on', j === i); });
+    if (hint) hint.style.display = i === slides.length - 1 ? 'none' : 'block';
+  }
+  var io = new IntersectionObserver(function(es){
+    es.forEach(function(e){
+      if (e.isIntersecting) mark(slides.indexOf(e.target));
+    });
+  }, {threshold: 0.55});
+  slides.forEach(function(s){ io.observe(s); });
+  mark(0);
+})();
+</script>
+</body>
+</html>
